@@ -1,9 +1,11 @@
 local options = {
   -- event = { "LspAttach", "BufWritePre" },
   notify_on_error = true,
-  log_level = vim.log.levels.DEBUG,
-  async = true,
-  lsp_fallback = true,
+  log_level = vim.log.levels.WARN,
+  default_format_opts = {
+    async = true,
+    lsp_format = "fallback",
+  },
   formatters = {
     prettierd = {
       command = vim.fn.stdpath "data" .. "/mason/bin/prettierd", -- direct binary

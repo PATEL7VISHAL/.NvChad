@@ -69,7 +69,7 @@ return {
       custom_functions = {},
     },
     keys = {
-      { "<leader>no", "<CMD>Nvumi<CR>", { desc = "Open nvumi" } },
+      { "<leader>no", "<CMD>Nvumi<CR>", desc = "Open nvumi" },
     },
   },
 }

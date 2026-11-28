@@ -1,8 +1,7 @@
 local on_attach = require("nvchad.configs.lspconfig").on_attach
 -- local on_init = require("nvchad.configs.lspconfig").on_init --NOTE: defualt NvChad ono_ini function disable the semanticTokens.
 local capabilities = require("nvchad.configs.lspconfig").capabilities
---
-local lspconfig = require "lspconfig"
+
 require("nvchad.configs.lspconfig").defaults()
 
 local function on_init(_, _)
@@ -69,7 +68,6 @@ local servers = {
     single_file_support = true,
     workspace_required = false,
   },
-  pg_format = {},
   move_analyzer = {
     cmd = { os.getenv "HOME" .. "/.cargo/bin/move-analyzer" },
     filetypes = { "move" },
@@ -92,13 +90,13 @@ local servers = {
         autoUseWorkspaceTsdk = true,
       },
       typescript = {
-        -- inlayHints = {
-        --   parameterNames = { enabled = "all" },
-        variableTypes = { enabled = true },
-        --   propertyDeclarationTypes = { enabled = true },
-        functionLikeReturnTypes = { enabled = true },
-        --   enumMemberValues = { enabled = true },
-        -- },
+        inlayHints = {
+          -- parameterNames = { enabled = "all" },
+          variableTypes = { enabled = true },
+          -- propertyDeclarationTypes = { enabled = true },
+          functionLikeReturnTypes = { enabled = true },
+          -- enumMemberValues = { enabled = true },
+        },
       },
     },
     -- flags = {
@@ -111,15 +109,13 @@ local servers = {
 }
 
 -- custom server impl from tombi
-vim.lsp.enable "tombi"
 vim.lsp.config("tombi", {
-  default_config = {
-    cmd = { "tombi" }, -- make sure this is in your PATH
-    filetypes = { "toml" },
-    root_dir = lspconfig.util.root_pattern(".git", "Cargo.toml"),
-    settings = {},
-  },
+  cmd = { "tombi" }, -- make sure this is in your PATH
+  filetypes = { "toml" },
+  root_markers = { ".git", "Cargo.toml" },
+  settings = {},
 })
+vim.lsp.enable "tombi"
 
 for name, opts in pairs(servers) do
   vim.lsp.config(name, opts)
@@ -196,9 +192,7 @@ end
 -- end
 
 local border = "rounded"
-local win = require "lspconfig.ui.windows"
-win.default_options = { border = border }
-vim.diagnostic.open_float()
+vim.o.winborder = border
 vim.diagnostic.config {
   update_in_insert = false,
   virtual_text = {
@@ -207,9 +201,13 @@ vim.diagnostic.config {
     },
   },
   virtual_lines = false,
-  float = { border = border },
+  float = {
+    border = border,
+    wrap = true,
+    source = "if_many",
+  },
   jump = {
-    -- float = true, -- old
+    float = true,
   },
   -- underline = false,
   underline = {

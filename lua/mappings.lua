@@ -5,8 +5,8 @@ local map = vim.keymap.set
 
 map("n", ";", ":", { desc = "CMD enter command mode" })
 map("i", "jk", "<ESC>")
-map("n", "<leader>e", ":NvimTreeToggle<CR>")
-map("n", "<C-S-e>", ":NvimTreeFocus<CR>")
+map("n", "<leader>e", "<cmd>NvimTreeToggle<CR>")
+map("n", "<C-S-e>", "<cmd>NvimTreeFocus<CR>")
 map("n", "m", ":mark ", { desc = "Mark" })
 -- map("n", "<C-d>", "<C-d>zz", { desc = "half window down with window center" })
 -- map("n", "<C-u>", "<C-u>zz", { desc = "half window up with window center" })
@@ -24,11 +24,7 @@ end, { desc = "buffer goto next" })
 
 -- inlay hint
 map("n", "<leader>L", function()
-  if vim.lsp.inlay_hint.is_enabled { bufnr = 0 } then
-    vim.lsp.inlay_hint.enable(false, { bufnr = 0 })
-  else
-    vim.lsp.inlay_hint.enable(true, { bufnr = 0 })
-  end
+  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = 0 }, { bufnr = 0 })
 end, { desc = "Toggle Inlay Hint" })
 
 -- terminal
@@ -37,6 +33,12 @@ map("t", "<C-l>", "<Right>", { desc = "Shortcut for right arrow key for completi
 
 -- diagnostics
 map("n", "<leader>df", vim.diagnostic.open_float, { desc = "Open Diagnostics in floating window" })
+map("n", "]d", function()
+  vim.diagnostic.jump { count = 1, float = true }
+end, { desc = "Next Diagnostic (with float)" })
+map("n", "[d", function()
+  vim.diagnostic.jump { count = -1, float = true }
+end, { desc = "Previous Diagnostic (with float)" })
 
 -- lsp
 map("n", "K", function() -- lsp hover
@@ -81,8 +83,12 @@ map("n", "<leader>fc", "<cmd>Telescope grep_string<cr>", { desc = "telescope gre
 map("n", "<leader>rr", ":luafile %<CR>", { desc = "Reload current config file" })
 
 -- git
-map("n", "]h", "<cmd>Gitsigns next_hunk<cr>", { desc = "Next Git Hunk" })
-map("n", "[h", "<cmd>Gitsigns prev_hunk<cr>", { desc = "Previous Git Hunk" })
+map("n", "]h", function()
+  require("gitsigns").nav_hunk "next"
+end, { desc = "Next Git Hunk" })
+map("n", "[h", function()
+  require("gitsigns").nav_hunk "prev"
+end, { desc = "Previous Git Hunk" })
 -- map("n", "<leader>gd", "<cmd>Gitsigns diffthis<cr>", { desc = "Git Diff view for current buffer" })
 -- map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Git Diff view for current buffer" })
 

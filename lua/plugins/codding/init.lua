@@ -17,21 +17,7 @@ return {
   {
     "nvim-telescope/telescope-fzf-native.nvim",
     build = "make",
-    config = function()
-      local telescope = require "telescope"
-      telescope.setup {
-        extensions = {
-          fzf = {
-            fuzzy = true, -- true for fuzzy matching
-            override_generic_sorter = true,
-            override_file_sorter = true,
-            case_mode = "smart_case", -- or "ignore_case" / "respect_case"
-          },
-        },
-      }
-      -- Load the extension
-      telescope.load_extension "fzf"
-    end,
+    lazy = true,
   },
 
   {
@@ -47,6 +33,7 @@ return {
       },
     },
     config = function(_, opts)
+      dofile(vim.g.base46_cache .. "todo")
       require("todo-comments").setup(opts)
       local todo_comments = require "todo-comments"
       local map = vim.keymap.set
@@ -116,7 +103,7 @@ return {
 
       -- NOTE: The log_level is in `opts.opts`
       opts = {
-        log_level = "DEBUG", -- or "TRACE"
+        log_level = "WARN", -- or "TRACE"
       },
     },
     keys = {

@@ -21,7 +21,8 @@ return {
       end
     end,
 
-    config = function()
+    config = function(_, opts)
+      require("dropbar").setup(opts)
       local dropbar_api = require "dropbar.api"
       vim.keymap.set("n", "<leader>;", dropbar_api.pick, { desc = "Pick symbols in winbar" })
       -- vim.keymap.set("n", "[;", dropbar_api.select_next_context, { desc = "Select previous context" })
@@ -38,7 +39,35 @@ return {
 
   {
     "nvim-telescope/telescope.nvim",
+    dependencies = {
+      "nvim-telescope/telescope-fzf-native.nvim",
+    },
     opts = function(_, opts)
+      local actions = require "telescope.actions"
+      local action_state = require "telescope.actions.state"
+      local launch_quickfix = function(bufnr)
+        local picker = action_state.get_current_picker(bufnr)
+        local selected = picker:get_multi_selection()
+
+        if #selected > 0 then
+          actions.send_selected_to_qflist(bufnr)
+        else
+          actions.send_to_qflist(bufnr)
+        end
+
+        actions.open_qflist(bufnr)
+      end
+
+      opts.defaults = opts.defaults or {}
+      opts.defaults.mappings = vim.tbl_deep_extend("force", opts.defaults.mappings or {}, {
+        i = {
+          ["<C-q>"] = launch_quickfix,
+        },
+        n = {
+          ["<C-q>"] = launch_quickfix,
+        },
+      })
+
       opts.pickers = {
         find_files = {
           previewer = false, -- I just added for me
@@ -61,33 +90,22 @@ return {
           -- },
         },
       }
+
+      opts.extensions = vim.tbl_deep_extend("force", opts.extensions or {}, {
+        fzf = {
+          fuzzy = true, -- true for fuzzy matching
+          override_generic_sorter = true,
+          override_file_sorter = true,
+          case_mode = "smart_case", -- or "ignore_case" / "respect_case"
+        },
+      })
       return opts
     end,
     config = function(_, opts)
-      local actions = require "telescope.actions"
-      local action_state = require "telescope.actions.state"
-      local launch_quickfix = function(bufnr)
-        local picker = action_state.get_current_picker(bufnr)
-        local selected = picker:get_multi_selection()
-
-        if #selected > 0 then
-          actions.send_selected_to_qflist(bufnr)
-        else
-          actions.send_to_qflist(bufnr)
-        end
-
-        actions.open_qflist(bufnr)
-      end
-      opts.defaults.mappings = {
-        i = {
-          ["<C-q>"] = launch_quickfix,
-        },
-        n = {
-          ["<C-q>"] = launch_quickfix,
-        },
-      }
-
-      require("telescope").setup(opts)
+      dofile(vim.g.base46_cache .. "telescope")
+      local telescope = require "telescope"
+      telescope.setup(opts)
+      pcall(telescope.load_extension, "fzf")
     end,
   },
 

@@ -26,17 +26,17 @@ return {
             local output_file = target_dir .. "/rust-project.json"
 
             if vim.fn.isdirectory(target_dir) == 1 then
-              local crates = ""
-              local next = ""
-
+              local crates = {}
               local rs_files = vim.fn.globpath(target_dir, "*.rs", false, true)
               for _, f in ipairs(rs_files) do
-                local file_path = f
-                crates = crates .. next .. '{"root_module": "' .. file_path .. '","edition": "2024","deps": []}'
-                next = ","
+                table.insert(crates, {
+                  root_module = f,
+                  edition = "2024",
+                  deps = {},
+                })
               end
 
-              if crates == "" then
+              if #crates == 0 then
                 print("No .rs files found in directory: " .. target_dir)
                 return
               end
@@ -44,24 +44,20 @@ return {
               local sysroot_src = vim.fn.system("rustc --print sysroot"):gsub("\n", "")
                 .. "/lib/rustlib/src/rust/library"
 
-              local json_content = '{"sysroot_src": "' .. sysroot_src .. '", "crates": [' .. crates .. "]}"
+              local json_content = vim.json.encode {
+                sysroot_src = sysroot_src,
+                crates = crates,
+              }
 
               local file = io.open(output_file, "w")
               if file then
                 file:write(json_content)
                 file:close()
 
-                local clients = vim.lsp.get_clients()
-                local rust_analyzer_attached = false
-                for _, client in ipairs(clients) do
-                  if client.name == "rust_analyzer" then
-                    rust_analyzer_attached = true
-                    break
-                  end
-                end
-
-                if rust_analyzer_attached then
-                  vim.cmd "LspRestart rust_analyzer"
+                local clients = vim.lsp.get_clients { name = "rust_analyzer" }
+                if #clients > 0 then
+                  vim.lsp.enable("rust_analyzer", false)
+                  vim.lsp.enable("rust_analyzer", true)
                 end
               else
                 print("Failed to open file: " .. output_file)

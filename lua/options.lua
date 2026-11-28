@@ -11,13 +11,11 @@ o.swapfile = false
 o.splitright = true
 -- o.lazyredraw =
 
-vim.loader.enable(true)
-
 o.foldenable = true
 o.foldlevel = 99
-vim.wo.foldmethod = "syntax"
--- vim.wo.foldmethod = "expr"
--- vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- getting some errors
+o.foldlevelstart = 99
+o.foldmethod = "expr"
+o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 o.foldtext = ""
 vim.opt.foldcolumn = "0"

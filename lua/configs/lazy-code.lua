@@ -6,6 +6,7 @@ require("lazy").setup({
   {
     "windwp/nvim-autopairs",
     vscode = true,
+    opts = {},
   },
   {
     "nvim-treesitter/nvim-treesitter",
@@ -47,4 +48,3 @@ vim.api.nvim_create_autocmd("User", {
 })
 
 vim.o.clipboard = "unnamedplus"
-require "nvim-autopairs"
