@@ -46,6 +46,7 @@ map("n", "K", function() -- lsp hover
 end, { desc = "Lsp hover" })
 map("n", "<leader>lr", require "nvchad.lsp.renamer", { desc = "NvRenamer" })
 map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Lsp Code Action" })
+map("n", "gp", require("utils.lsp").peek_definition, { desc = "Peek Definition" })
 
 local diagnostic_config = {
   severity = {
