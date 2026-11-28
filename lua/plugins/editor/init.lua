@@ -148,6 +148,13 @@ return {
     opts = {
       file_types = { "markdown", "codecompanion", "codecompanion_chat_input" },
       render_modes = { "n", "c", "i" },
+      ignore = function(buf)
+        local ft = vim.bo[buf].filetype
+        if ft == "codecompanion" or ft == "codecompanion_chat_input" then
+          return false
+        end
+        return vim.bo[buf].buftype == "nofile"
+      end,
     },
     config = function(_, opts)
       dofile(vim.g.base46_cache .. "render-markdown")
