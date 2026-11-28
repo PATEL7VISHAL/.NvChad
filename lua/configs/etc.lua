@@ -2,7 +2,8 @@
 -- vim.opt.syntax = "off"
 -- vim.o.foldenable = false
 vim.o.spell = false
-vim.lsp.set_log_level "OFF"
+-- vim.lsp.set_log_level "OFF"
+vim.lsp.log.set_level "OFF" -- new
 
 vim.cmd [[
 "The slowness of delimiter matching is not caused by vim itself but by the matchparen plugin, 

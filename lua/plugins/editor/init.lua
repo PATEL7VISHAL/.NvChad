@@ -8,7 +8,19 @@ return {
     event = "UIEnter",
     -- event = "LspAttach",
 
-    opts = {},
+    opts = function(_, opts)
+      opts.bar = opts.bar or {}
+      local default_enable = opts.bar.enable or require("dropbar.configs").opts.bar.enable
+
+      opts.bar.enable = function(buf, win, info)
+        buf = buf or vim.api.nvim_get_current_buf()
+        if vim.bo[buf].filetype == "codecompanion" or vim.bo[buf].filetype == "codecompanion_chat_input" then
+          return false
+        end
+        return type(default_enable) == "function" and default_enable(buf, win, info) or default_enable == true
+      end
+    end,
+
     config = function()
       local dropbar_api = require "dropbar.api"
       vim.keymap.set("n", "<leader>;", dropbar_api.pick, { desc = "Pick symbols in winbar" })
@@ -16,6 +28,12 @@ return {
       -- vim.keymap.set("n", "];", dropbar_api.select_next_context, { desc = "Select next context" })
     end,
     -- enabled = false,
+  },
+
+  {
+    --TODO: need to improve this later
+    "lukas-reineke/indent-blankline.nvim",
+    enabled = false,
   },
 
   {
@@ -27,6 +45,11 @@ return {
           -- hidden = true, -- To show hiddne files
           -- no_ignore = true, -- To show gitignored files
           -- no_ignore_parent = true,
+
+          --PERF: NOT WOKRING
+          -- additional_args = function(_)
+          --   return { "-o", "-wholename", "./.logs/*" }
+          -- end,
 
           -- file_ignore_patterns = { -- Your custom paths to ignore
           --   "node_modules",
@@ -40,11 +63,41 @@ return {
       }
       return opts
     end,
+    config = function(_, opts)
+      local actions = require "telescope.actions"
+      local action_state = require "telescope.actions.state"
+      local launch_quickfix = function(bufnr)
+        local picker = action_state.get_current_picker(bufnr)
+        local selected = picker:get_multi_selection()
+
+        if #selected > 0 then
+          actions.send_selected_to_qflist(bufnr)
+        else
+          actions.send_to_qflist(bufnr)
+        end
+
+        actions.open_qflist(bufnr)
+      end
+      opts.defaults.mappings = {
+        i = {
+          ["<C-q>"] = launch_quickfix,
+        },
+        n = {
+          ["<C-q>"] = launch_quickfix,
+        },
+      }
+
+      require("telescope").setup(opts)
+    end,
   },
 
   {
     "nvim-tree/nvim-tree.lua",
     opts = function(_, opts)
+      opts.filters = {
+        dotfiles = false,
+        exclude = { ".logs" },
+      }
       opts.view = {
         adaptive_size = true,
         side = "right",
@@ -62,18 +115,27 @@ return {
   --   branch = "master",
   -- },
 
-  -- {
-  --   "MeanderingProgrammer/render-markdown.nvim",
-  --   lazy = true,
-  --   -- event = "BufEnter",
-  --   -- dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" }, -- if you use the mini.nvim suite
-  --   -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.icons' }, -- if you use standalone mini plugins
-  --   cmd = { "RenderMarkdown" },
-  --   dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" }, -- if you prefer nvim-web-devicons
-  --   ---@module 'render-markdown'
-  --   ---@type render.md.UserConfig
-  --   opts = {},
-  -- },
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    lazy = true,
+    -- event = "BufEnter",
+    -- dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" }, -- if you use the mini.nvim suite
+    -- dependencies = { 'nvim-treesitter/nvim-treesitter', 'echasnovski/mini.icons' }, -- if you use standalone mini plugins
+    cmd = { "RenderMarkdown" },
+    -- dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" }, -- if you prefer nvim-web-devicons
+    dependencies = { "nvim-tree/nvim-web-devicons" }, -- if you prefer nvim-web-devicons
+    ft = { "markdown", "codecompanion", "codecompanion_chat_input" },
+    ---@module 'render-markdown'
+    ---@type render.md.UserConfig
+    opts = {
+      file_types = { "markdown", "codecompanion", "codecompanion_chat_input" },
+      render_modes = { "n", "c", "i" },
+    },
+    config = function(_, opts)
+      dofile(vim.g.base46_cache .. "render-markdown")
+      require("render-markdown").setup(opts)
+    end,
+  },
 
   {
     "hedyhli/outline.nvim",
@@ -138,64 +200,67 @@ return {
       vim.keymap.set("n", "[[", function()
         illuminate.goto_prev_reference()
       end, { desc = "Prev illuminate reference" })
+
+      --TODO:
+      -- vim.keymap.set("t", "]]", function()
+      --   illuminate.goto_next_reference()
+      -- end, { desc = "Next illuminate reference" })
+      -- vim.keymap.set("t", "[[", function()
+      --   illuminate.goto_prev_reference()
+      -- end, { desc = "Prev illuminate reference" })
     end,
   },
 
   -- {
-  --   "NeogitOrg/neogit",
-  --   dependencies = {
-  --     "nvim-lua/plenary.nvim", -- required
-  --     "sindrets/diffview.nvim", -- optional - Diff integration
-  --
-  --     -- Only one of these is needed.
-  --     "nvim-telescope/telescope.nvim", -- optional
-  --     -- "ibhagwan/fzf-lua", -- optional
-  --     -- "echasnovski/mini.pick", -- optional
+  --   "sindrets/diffview.nvim", -- optional - Diff integration
+  --   cmd = "DiffviewOpen",
+  --   opts = {
+  --     -- enhanced_diff_hl = true, -- See |diffview-config-enhanced_diff_hl|
+  --     file_panel = {
+  --       -- listing_style = "tree", -- One of 'list' or 'tree'
+  --       -- tree_options = { -- Only applies when listing_style is 'tree'
+  --       --   flatten_dirs = true, -- Flatten dirs that only contain one single dir
+  --       --   folder_statuses = "only_folded", -- One of 'never', 'only_folded' or 'always'.
+  --       -- },
+  --       win_config = { -- See |diffview-config-win_config|
+  --         position = "right",
+  --         -- width = 35,
+  --         -- win_opts = {},
+  --       },
+  --     },
   --   },
-  --   cmd = "Neogit",
-  --   opts = {},
+  --   keys = {
+  --     { "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Git Diff view for current buffer" },
+  --     { "<leader>gD", "<cmd>DiffviewClose<cr>", desc = "Close Git Diff view" },
+  --   },
   -- },
 
   {
-    "sindrets/diffview.nvim", -- optional - Diff integration
-    cmd = "DiffviewOpen",
-    opts = {
-      -- enhanced_diff_hl = true, -- See |diffview-config-enhanced_diff_hl|
-      file_panel = {
-        -- listing_style = "tree", -- One of 'list' or 'tree'
-        -- tree_options = { -- Only applies when listing_style is 'tree'
-        --   flatten_dirs = true, -- Flatten dirs that only contain one single dir
-        --   folder_statuses = "only_folded", -- One of 'never', 'only_folded' or 'always'.
-        -- },
-        win_config = { -- See |diffview-config-win_config|
-          position = "right",
-          -- width = 35,
-          -- win_opts = {},
-        },
-      },
-    },
+    "esmuellert/vscode-diff.nvim",
+    dependencies = { "MunifTanjim/nui.nvim" },
+    cmd = "CodeDiff",
     keys = {
-      { "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Git Diff view for current buffer" },
-      { "<leader>gD", "<cmd>DiffviewClose<cr>", desc = "Close Git Diff view" },
+      { "<leader>gd", "<cmd>CodeDiff<cr>", desc = "Toggle Git Diff view for current buffer" },
+      { "<leader>gc", "<cmd>CodeDiff file HEAD<cr>", desc = "Toggle Git Diff view for current buffer" },
     },
   },
 
   -- multi cursor
-  {
-    "smoka7/multicursors.nvim",
-    event = "VeryLazy",
-    dependencies = {
-      "nvimtools/hydra.nvim",
-    },
-    opts = {},
-    cmd = { "MCstart", "MCvisual", "MCclear", "MCpattern", "MCvisualPattern", "MCunderCursor" },
-    keys = {
-      {
-        mode = { "v", "n" },
-        "<Leader>m",
-        "<cmd>MCstart<cr>",
-        desc = "Create a selection for selected text or word under the cursor",
-      },
-    },
-  },
+  -- {
+  --   "smoka7/multicursors.nvim",
+  --   event = "VeryLazy",
+  --   dependencies = {
+  --     "nvimtools/hydra.nvim",
+  --   },
+  --   opts = {},
+  --   cmd = { "MCstart", "MCvisual", "MCclear", "MCpattern", "MCvisualPattern", "MCunderCursor" },
+  --   keys = {
+  --     {
+  --       mode = { "v", "n" },
+  --       "<Leader>m",
+  --       "<cmd>MCstart<cr>",
+  --       desc = "Create a selection for selected text or word under the cursor",
+  --     },
+  --   },
+  -- },
 }

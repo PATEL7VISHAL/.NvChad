@@ -27,4 +27,13 @@ return {
   -- require "plugins.lsp.typescript", -- not seems much improvement.
   require "plugins.lsp.neodev",
   -- require "plugins.lsp.rust",
+
+  -- {
+  --   "zeioth/garbage-day.nvim",
+  --   dependencies = "neovim/nvim-lspconfig",
+  --   event = "VeryLazy",
+  --   opts = {
+  --     -- your options here
+  --   },
+  -- },
 }

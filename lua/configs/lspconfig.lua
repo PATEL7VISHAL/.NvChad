@@ -11,87 +11,128 @@ local function on_init(_, _)
   -- end
 end
 
+-- rust server config
+vim.g.no_rust_maps = 1
+local rustLspConfig = {
+  settings = {
+    ["rust-analyzer"] = {
+      cargo = {
+        allTargets = true,
+        allFeatures = true,
+        -- loadOutDirsFromCheck = true, -- Required for macro expansion
+      },
+      procMacro = {
+        enable = true, -- this enables procedural macro support
+        -- ignored = {},
+      },
+      checkOnSave = {
+        -- enable = false, -- <--- This disables cargo check on save
+        enable = true, -- <--- This disables cargo check on save
+        -- command = "clippy", -- get real-time linting help
+      },
+      rustfmt = {
+        enableRangeFormatting = true,
+        extraArgs = { "--edition", "2021" },
+      },
+      experimental = { procAttrMacros = true },
+      -- diagnostics = {
+      --   enable = true,
+      --   disabled = { "unresolved-proc-macro" }, -- if needed to silence false positives
+      -- },
+      files = {
+        excludeDirs = {
+          "target",
+          ".git",
+          "node_modules",
+        },
+      },
+      -- completion = {
+      --   postfix = {
+      --     enable = true,
+      --   },
+      -- },
+    },
+  },
+}
+
 local servers = {
   html = {},
   cssls = {},
-  -- eslint = {},
+  eslint = {},
   marksman = {},
   clangd = {},
-  -- vtsls = {
-  --   init_options = {
-  --     disableFormatting = true,
-  --   },
-  --   settings = {
-  --     vtsls = {
-  --       experimental = {
-  --         completion = {
-  --           enableServerSideFuzzyMatch = true,
-  --         },
-  --       },
-  --       autoUseWorkspaceTsdk = true,
-  --     },
-  --     typescript = {
-  --       -- inlayHints = {
-  --       --   parameterNames = { enabled = "all" },
-  --       variableTypes = { enabled = true },
-  --       --   propertyDeclarationTypes = { enabled = true },
-  --       functionLikeReturnTypes = { enabled = true },
-  --       --   enumMemberValues = { enabled = true },
-  --       -- },
-  --     },
-  --   },
-  --   -- flags = {
-  --   --   debounce_text_changes = 150,
-  --   -- },
-  -- },
-  -- ts_ls = {},
-  -- rust_analyzer = {
-  --   settings = {
-  --     ["rust-analyzer"] = {
-  --       cargo = {
-  --         allFeatures = true,
-  --       },
-  --       procMacro = {
-  --         enable = true,
-  --         attributes = {
-  --           enable = true,
-  --         },
-  --       },
-  --       lru = {
-  --         capacity = 256,
-  --       },
-  --       files = {
-  --         watcher = "notify",
-  --       },
-  --       -- check = {
-  --       --   command = "clippy",
-  --       -- },
-  --       -- diagnostics = {
-  --       --   enable = true,
-  --       -- },
-  --       -- inlayHints = {
-  --       --   enable = true,
-  --       --   showParameterNames = true,
-  --       --   parameterHintsPrefix = "<- ",
-  --       --   otherHintsPrefix = "=> ",
-  --       -- },
-  --     },
-  --   },
-  -- },
-}
-
--- for name, opts in pairs(servers) do
---   vim.lsp.enable(name)
---   vim.lsp.config(name, opts)
--- end
-
-for name, _ in pairs(servers) do
-  lspconfig[name].setup {
+  postgres_lsp = {
+    cmd = { "postgres-language-server", "lsp-proxy" },
+    filetypes = { "sql" },
+    -- root_markers = { "postgrestools.jsonc", ".git" },
+    root_markers = { ".git" },
+    single_file_support = true,
+    workspace_required = false,
+  },
+  pg_format = {},
+  move_analyzer = {
+    cmd = { os.getenv "HOME" .. "/.cargo/bin/move-analyzer" },
+    filetypes = { "move" },
+    -- root_dir = require("lspconfig.util").root_pattern("Move.toml", ".git"),
+  },
+  vtsls = {
     on_attach = on_attach,
     on_init = on_init,
     capabilities = capabilities,
-  }
+    init_options = {
+      disableFormatting = true,
+    },
+    settings = {
+      vtsls = {
+        experimental = {
+          completion = {
+            enableServerSideFuzzyMatch = true,
+          },
+        },
+        autoUseWorkspaceTsdk = true,
+      },
+      typescript = {
+        -- inlayHints = {
+        --   parameterNames = { enabled = "all" },
+        variableTypes = { enabled = true },
+        --   propertyDeclarationTypes = { enabled = true },
+        functionLikeReturnTypes = { enabled = true },
+        --   enumMemberValues = { enabled = true },
+        -- },
+      },
+    },
+    -- flags = {
+    --   debounce_text_changes = 150,
+    -- },
+  },
+  -- ts_ls = {},
+  rust_analyzer = rustLspConfig,
+  sqruff = {},
+}
+
+-- custom server impl from tombi
+vim.lsp.enable "tombi"
+vim.lsp.config("tombi", {
+  default_config = {
+    cmd = { "tombi" }, -- make sure this is in your PATH
+    filetypes = { "toml" },
+    root_dir = lspconfig.util.root_pattern(".git", "Cargo.toml"),
+    settings = {},
+  },
+})
+
+for name, opts in pairs(servers) do
+  vim.lsp.config(name, opts)
+  vim.lsp.enable(name, true)
 end
+
+-- for name, _ in pairs(servers) do
+--   lspconfig[name].setup {
+--     on_attach = on_attach,
+--     on_init = on_init,
+--     capabilities = capabilities,
+--   }
+-- end
 
 -- vim.lsp.enable(servers)
 
@@ -115,119 +156,14 @@ end
 -- }
 
 -- eslint
-lspconfig.eslint.setup {
-  -- settings = {
-  --   run = "onSave", -- not "onType"
-  -- },
-  -- flags = {
-  --   debounce_text_changes = 500,
-  -- },
-}
-
--- vtsls
-lspconfig.vtsls.setup {
-  on_attach = on_attach,
-  on_init = on_init,
-  capabilities = capabilities,
-  init_options = {
-    disableFormatting = true,
-  },
-  settings = {
-    vtsls = {
-      experimental = {
-        completion = {
-          enableServerSideFuzzyMatch = true,
-        },
-      },
-      autoUseWorkspaceTsdk = true,
-    },
-    typescript = {
-      -- inlayHints = {
-      --   parameterNames = { enabled = "all" },
-      variableTypes = { enabled = true },
-      --   propertyDeclarationTypes = { enabled = true },
-      functionLikeReturnTypes = { enabled = true },
-      --   enumMemberValues = { enabled = true },
-      -- },
-    },
-  },
-  -- flags = {
-  --   debounce_text_changes = 150,
-  -- },
-}
-
--- rust
--- vim.lsp.config("rust_analyzer", {
---   settings = {
---     ["rust-analyzer"] = {
---       cargo = {
---         allFeatures = true,
---       },
---       procMacro = {
---         enable = true,
---         attributes = {
---           enable = true,
---         },
---       },
---       lru = {
---         capacity = 256,
---       },
---       files = {
---         watcher = "notify",
---       },
---       -- check = {
---       --   command = "clippy",
---       -- },
---       -- diagnostics = {
---       --   enable = true,
---       -- },
---       -- inlayHints = {
---       --   enable = true,
---       --   showParameterNames = true,
---       --   parameterHintsPrefix = "<- ",
---       --   otherHintsPrefix = "=> ",
---       -- },
---     },
---   },
--- })
--- vim.lsp.enable("rust_analyzer", true)
-
-lspconfig.rust_analyzer.setup {
-  on_attach = on_attach,
-  on_init = on_init,
-  capabilities = capabilities,
-  settings = {
-    ["rust-analyzer"] = {
-      cargo = {
-        allFeatures = true,
-      },
-      procMacro = {
-        enable = true,
-        attributes = {
-          enable = true,
-        },
-      },
-      lru = {
-        capacity = 256,
-      },
-      files = {
-        watcher = "notify",
-      },
-      -- check = {
-      --   command = "clippy",
-      -- },
-      -- diagnostics = {
-      --   enable = true,
-      -- },
-      -- inlayHints = {
-      --   enable = true,
-      --   showParameterNames = true,
-      --   parameterHintsPrefix = "<- ",
-      --   otherHintsPrefix = "=> ",
-      -- },
-    },
-  },
-}
+-- lspconfig.eslint.setup {
+--   -- settings = {
+--   --   run = "onSave", -- not "onType"
+--   -- },
+--   -- flags = {
+--   --   debounce_text_changes = 500,
+--   -- },
+-- }
 
 --TODO:
 -- vim.g.rustaceanvim = {
@@ -273,9 +209,14 @@ vim.diagnostic.config {
   virtual_lines = false,
   float = { border = border },
   jump = {
-    float = true,
+    -- float = true, -- old
   },
+  -- underline = false,
   underline = {
-    severity = vim.diagnostic.severity.HINT,
+    -- severity = vim.diagnostic.severity.HINT,
+    severity = {
+      min = vim.diagnostic.severity.HINT,
+      max = vim.diagnostic.severity.HINT,
+    },
   },
 }

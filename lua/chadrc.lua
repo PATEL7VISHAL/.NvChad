@@ -35,7 +35,7 @@ M.ui = {
 M.base46 = {
   theme = "gruvbox",
 
-  integrations = { "semantic_tokens" },
+  integrations = { "semantic_tokens", "render-markdown", "todo" },
   hl_override = {
     Tabline = { bold = true },
     Normal = {
@@ -43,6 +43,7 @@ M.base46 = {
       -- bg = { "base00", -1 },
     },
     LspInlayHint = { link = "Comment" },
+    NvimTreeCursorLine = { bold = true, bg = "black2" },
 
     ["@variable.member"] = { link = "@variable" },
     ["@property"] = { link = "@variable" },
@@ -66,7 +67,7 @@ M.base46 = {
     -- LspReferenceRead = { underline = false, bg = "base01" },
     -- LspReferenceWrite = { underline = false, bg = "base01" },
   },
-  transparency = false,
+  transparency = true,
 
   hl_add = {
     WinBar = { bg = "NONE" },

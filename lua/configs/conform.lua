@@ -31,6 +31,7 @@ local options = {
     ["markdown.mdx"] = { "prettierd" },
     ["graphql"] = { "prettierd" },
     ["handlebars"] = { "prettierd" },
+    ["sql"] = { "sqruff" },
   },
 
   -- format_on_save = {

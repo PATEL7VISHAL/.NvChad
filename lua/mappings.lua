@@ -85,3 +85,24 @@ map("n", "]h", "<cmd>Gitsigns next_hunk<cr>", { desc = "Next Git Hunk" })
 map("n", "[h", "<cmd>Gitsigns prev_hunk<cr>", { desc = "Previous Git Hunk" })
 -- map("n", "<leader>gd", "<cmd>Gitsigns diffthis<cr>", { desc = "Git Diff view for current buffer" })
 -- map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Git Diff view for current buffer" })
+
+-- rust
+-- map("n", "<leader>rf", ":RustFmt<CR>", { desc = "Rust Format" })
+map("n", "<leader>rf", ":!cargo fmt<cr><cr>", { desc = "Rust Format" })
+
+-- map("n", "<leader>rtt", ":RustFmt<CR>", { desc = "Rust run test on current file" })
+map("n", "<leader>rtt", require("utils.rust").run_current_file_tests, { desc = "Rust run test on current file" })
+map("n", "<leader>rtc", require("utils.rust").run_test_under_cursor, { desc = "Rust run under current cursor" })
+
+map(
+  "n",
+  "<leader>cl",
+  ":let @+ = expand('%:.') . ':' . line('.') . ':' . col('.')<CR>",
+  { desc = "Copy current buff file location" }
+)
+
+map("i", "<C-j>", 'copilot#Accept("")', {
+  expr = true,
+  replace_keycodes = false,
+  desc = "Accept Copilot suggestion",
+})
